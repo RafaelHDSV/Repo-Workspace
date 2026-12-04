@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Vários repos. Um hub. Os mesmos comandos.</strong><br />
-  Instalar, subir, testar e trocar de branch em pastas irmãs — sem abrir um terminal por projeto.
+  Instalar, subir, testar, trocar de branch e puxar updates em pastas irmãs — sem abrir um terminal por projeto.
 </p>
 
 ---
@@ -17,7 +17,7 @@ Manter `api/`, `web/` e `worker/` lado a lado vira repetição: `cd`, `yarn`, `y
 
 | | |
 |---|---|
-| **Um lugar** | `yarn`, `yarn dev`, `yarn test`, `yarn setup`, `yarn switch` |
+| **Um lugar** | `yarn`, `yarn dev`, `yarn test`, `yarn setup`, `yarn switch`, `yarn pull` |
 | **Menu ou CLI** | Seleção interativa ou nomes na linha de comando |
 | **Yarn e Deno** | Node com `package.json` e repos Deno com `deno.json` + `tasks.dev` (ex.: `nexus`) no mesmo menu de setup/dev |
 | **Source Control** | `yarn open` alinha o painel do editor aos repos ativos |
@@ -30,7 +30,7 @@ Hub (package.json + scripts + repos.config.json)
         ↓
 subpastas irmãs com package.json / deno.json / .git
         ↓
-install | dev | test | setup | switch | open
+install | dev | test | setup | switch | pull | open
 ```
 
 Raiz operacional = pasta do hub ou `--root` / `REPOS_ROOT`. Em `yarn dev` (ou na fase `dev` do `yarn setup`), Ctrl+C pergunta se você quer reescolher os repositórios com a última seleção já marcada — sem remarcar tudo do zero. Guia completo (menus, Deno no PATH, Source Control, testes agregados): [`docs/ambiente-e-operacao.md`](docs/ambiente-e-operacao.md).

@@ -8,7 +8,7 @@ Leia este arquivo no início de qualquer prompt. Detalhe técnico vive no docume
 
 ## Objetivo
 
-Hub Yarn local que orquestra vários repositórios Git irmãos: `yarn`, `yarn dev`, `yarn test`, `yarn setup` e `yarn switch` a partir de um único lugar.
+Hub Yarn local que orquestra vários repositórios Git irmãos: `yarn`, `yarn dev`, `yarn test`, `yarn setup`, `yarn switch` e `yarn pull` a partir de um único lugar.
 
 ## Stack e operação
 
@@ -22,7 +22,7 @@ Dependências declaradas em `package.json` (amostra): concurrently, prompts.
 
 ## Estado atual
 
-Hub Yarn orquestra clones irmãos (inclui Deno elegível); após Ctrl+C em `dev`/`setup` (fase dev), reselect com seleção pré-marcada (#2). Detalhe em [especificacao](especificacao.md); histórico em [historico-de-mudancas](historico-de-mudancas.md) e [CHANGELOG](../CHANGELOG.md).
+Hub Yarn orquestra clones irmãos (inclui Deno elegível); `yarn pull` faz `git pull --ff-only` em lote (#7); após Ctrl+C em `dev`/`setup` (fase dev), reselect com seleção pré-marcada (#2). Detalhe em [especificacao](especificacao.md); histórico em [historico-de-mudancas](historico-de-mudancas.md) e [CHANGELOG](../CHANGELOG.md).
 
 ## Índice
 

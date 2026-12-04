@@ -1,4 +1,4 @@
-const YARN_MODES = new Set(["install", "dev", "test", "setup", "open"]);
+const YARN_MODES = new Set(["install", "dev", "test", "setup", "open", "pull"]);
 const ALL_MODES = new Set([...YARN_MODES, "switch"]);
 
 /**
@@ -52,7 +52,7 @@ export function extractGlobalFlags(rest) {
  * @param {string[]} argv process.argv
  * @returns
  *   | { help: true, mode?: string }
- *   | { mode: 'install'|'dev'|'test'|'setup'|'open', all: boolean, cliRepos: string[], reset: boolean, root: string | null, config: string | null }
+ *   | { mode: 'install'|'dev'|'test'|'setup'|'open'|'pull', all: boolean, cliRepos: string[], reset: boolean, root: string | null, config: string | null }
  *   | { mode: 'switch', branch: string, all: boolean, cliRepos: string[], root: string | null, config: string | null }
  */
 export function parseArgs(argv) {
@@ -65,7 +65,7 @@ export function parseArgs(argv) {
 
   if (!ALL_MODES.has(mode)) {
     throw new Error(
-      `Modo desconhecido: ${mode}. Use install, dev, test, setup, open ou switch.`,
+      `Modo desconhecido: ${mode}. Use install, dev, test, setup, open, pull ou switch.`,
     );
   }
 
@@ -189,6 +189,9 @@ export function printHelp() {
   yarn switch <branch>      → troca de branch nos clones git
   yarn switch <branch> -- --all
   yarn switch <branch> -- core api
+  yarn pull                 → git pull --ff-only nos clones git
+  yarn pull -- --all
+  yarn pull -- core api
 
 Flags comuns: --all, nomes após --, REPOS_SKIP_PROMPT=1
   --reset                   → (open) zera a lista e remove os markers
@@ -196,5 +199,6 @@ Flags comuns: --all, nomes após --, REPOS_SKIP_PROMPT=1
   --config <file>           → repos.config.json já resolvido
   REPOS_ROOT=<path>         → alternativa a --root
 
-switch: working tree sujo pula o repo; sem fetch/pull/force/stash.`);
+switch: working tree sujo pula o repo; sem fetch/pull/force/stash.
+pull: working tree sujo pula o repo; só --ff-only (sem stash/rebase/force).`);
 }

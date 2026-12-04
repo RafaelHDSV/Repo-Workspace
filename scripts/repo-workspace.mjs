@@ -9,6 +9,7 @@
  *   yarn open [-- api]      → ativa repos no Source Control (substitui a lista)
  *   yarn run open -- --reset          → zera a lista e remove os markers
  *   yarn switch <branch> [-- --all | -- repo1 repo2]
+ *   yarn pull [-- --all | -- repo1 repo2]
  *   REPOS_SKIP_PROMPT=1 yarn dev
  *   --root <path> / REPOS_ROOT / --config <file>  (raiz/config externos)
  *
@@ -30,6 +31,7 @@ import {
   checkoutRepos,
   currentBranchName,
   discoverGitRepos,
+  pullRepos,
 } from "./lib/git.mjs";
 import { resolveRoot } from "./lib/root.mjs";
 import { runDevReselectLoop } from "./lib/dev-loop.mjs";
@@ -308,6 +310,35 @@ async function runSwitch(parsed, config, root) {
   process.exit(result.exitCode);
 }
 
+async function runPull(parsed, config, root) {
+  const discovered = discoverGitRepos(root, config.ignore);
+
+  if (discovered.length === 0) {
+    console.error("Nenhum repositório git encontrado na raiz.");
+    process.exit(1);
+  }
+
+  const selected = await resolveSelection({
+    discovered,
+    all: parsed.all,
+    cliRepos: parsed.cliRepos,
+    mode: "pull",
+    message: "Quais repositórios atualizar com git pull --ff-only?",
+    titleFor: (name) => {
+      const current = currentBranchName(path.join(root, name));
+      return `${name}  (${current})`;
+    },
+  });
+
+  if (selected === null) return;
+
+  const result = pullRepos({
+    repos: selected,
+    reposRoot: root,
+  });
+  process.exit(result.exitCode);
+}
+
 async function main() {
   let parsed;
   try {
@@ -346,6 +377,9 @@ async function main() {
       break;
     case "switch":
       await runSwitch(parsed, config, root);
+      break;
+    case "pull":
+      await runPull(parsed, config, root);
       break;
     default:
       printHelp();
