@@ -1,8 +1,8 @@
 {
   "name": "repo-workspace",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "private": true,
-  "description": "Centralizador local para instalar dependências, executar desenvolvimento e testes, preparar ambientes e trocar branches em múltiplos repositórios irmãos.",
+  "description": "Centralizador local para instalar dependências, executar desenvolvimento e testes, preparar ambientes, trocar branches e puxar updates (pull --ff-only) em múltiplos repositórios irmãos.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -16,11 +16,13 @@
     "setup": "node scripts/repo-workspace.mjs setup",
     "open": "node scripts/repo-workspace.mjs open",
     "switch": "node scripts/repo-workspace.mjs switch",
+    "pull": "node scripts/repo-workspace.mjs pull",
     "repos:install": "node scripts/repo-workspace.mjs install",
     "repos:dev": "node scripts/repo-workspace.mjs dev",
     "repos:test": "node scripts/repo-workspace.mjs test",
     "repos:setup": "node scripts/repo-workspace.mjs setup",
-    "repos:open": "node scripts/repo-workspace.mjs open"
+    "repos:open": "node scripts/repo-workspace.mjs open",
+    "repos:pull": "node scripts/repo-workspace.mjs pull"
   },
   "dependencies": {
     "concurrently": "^9.2.1",

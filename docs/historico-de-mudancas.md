@@ -6,6 +6,14 @@
 
 Use `CHANGELOG.md` na raiz para releases Keep a Changelog. Este arquivo guarda o detalhe por data.
 
+## 2026-12-04
+
+### Git pull em lote (issue #7)
+
+- Novo modo `yarn pull` / `repos:pull`: `git pull --ff-only` nos clones selecionados.
+- Mesma descoberta e seleção do `switch`; dirty → pulado; detached / falha ff → erro; lote continua.
+- Versão do hub: `1.7.0`.
+
 ## 2026-11-25
 
 ### Reselect após Ctrl+C em dev/setup (issue #2)

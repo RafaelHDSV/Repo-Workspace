@@ -29,7 +29,7 @@ describe("parseArgs", () => {
     assert.deepEqual(parsed.cliRepos, ["core"]);
   });
 
-  it("reconhece test, setup e open", () => {
+  it("reconhece test, setup, open e pull", () => {
     assert.equal(
       parseArgs(["node", "x", "test", "api"]).mode,
       "test",
@@ -42,6 +42,25 @@ describe("parseArgs", () => {
       parseArgs(["node", "x", "open"]).mode,
       "open",
     );
+    assert.equal(
+      parseArgs(["node", "x", "pull"]).mode,
+      "pull",
+    );
+  });
+
+  it("parseia pull com --all e repos", () => {
+    const parsed = parseArgs([
+      "node",
+      "x",
+      "pull",
+      "--all",
+      "--",
+      "core",
+      "api",
+    ]);
+    assert.equal(parsed.mode, "pull");
+    assert.equal(parsed.all, true);
+    assert.deepEqual(parsed.cliRepos, ["core", "api"]);
   });
 
   it("exige branch em switch", () => {

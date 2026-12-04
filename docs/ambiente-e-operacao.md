@@ -9,7 +9,7 @@ O texto abaixo é o guia operacional completo (antes no README).
 ---
 # repo-workspace
 
-Hub local em Yarn para **vários repositórios Git** organizados como **pastas irmãs** no mesmo diretório: um único lugar para rodar **`yarn`**, **`yarn dev`**, **`yarn test`**, **`yarn setup`** (instalar e depois subir o dev) e **`yarn switch`** (trocar de branch), com lista interativa ou nomes na linha de comando.
+Hub local em Yarn para **vários repositórios Git** organizados como **pastas irmãs** no mesmo diretório: um único lugar para rodar **`yarn`**, **`yarn dev`**, **`yarn test`**, **`yarn setup`** (instalar e depois subir o dev), **`yarn switch`** (trocar de branch) e **`yarn pull`** (`git pull --ff-only` em lote), com lista interativa ou nomes na linha de comando.
 
 https://github.com/user-attachments/assets/46325e0e-664f-4812-bc0b-c12a655f60e6
 
@@ -35,7 +35,7 @@ A raiz operacional **padrão** é o diretório onde estes arquivos estão. Dá p
 1. **A raiz do hub** é o diretório em que estão `package.json` (deste projeto), `repos.config.json` e `scripts/repo-workspace.mjs` — ou o path passado em `--root` / `REPOS_ROOT`.
 2. Cada outro projeto é uma **subpasta direta** dessa raiz operacional (irmã de `scripts/` no layout clássico).
 3. Para `install` / `dev` / `setup`, entram pastas com **`package.json`** na raiz **ou** só-Deno com **`deno.json`** e task **`dev`** definida. Para `test`, só pastas com `package.json`.
-4. Para `switch` / `open`, entram pastas que **tenham `.git`**.
+4. Para `switch` / `pull` / `open`, entram pastas que **tenham `.git`**.
 
 Se você clonou este repositório só como **modelo**, copie esses arquivos para a pasta onde já estão os outros clones (por exemplo `C:\Users\...\meus-repos\` ou `~/repos/`), mantendo a mesma hierarquia.
 
@@ -46,7 +46,7 @@ Se você clonou este repositório só como **modelo**, copie esses arquivos para
 1. Organize seus repositórios como subpastas diretas da raiz do hub.
 2. Na **raiz do hub**, instale as dependências do próprio hub com `yarn`. Na primeira vez, use um terminal **interativo** para o fluxo de `install` nos sub-repositórios.
 3. Opcional: edite `repos.config.json` para ignorar pastas ou fixar a versão do Node por pasta.
-4. No dia a dia: `yarn install`, `yarn dev`, `yarn test`, `yarn setup` ou `yarn switch <branch>`.
+4. No dia a dia: `yarn install`, `yarn dev`, `yarn test`, `yarn setup`, `yarn switch <branch>` ou `yarn pull`.
 
 ---
 
@@ -63,12 +63,14 @@ Todos os comandos abaixo são executados na **raiz do hub**.
 | Instalar e depois subir `dev` (mesma seleção) | `yarn setup` |
 | Ativar repos no Source Control (Cursor/VS Code) | `yarn open` |
 | Trocar de branch nos clones git | `yarn switch <branch>` |
+| Atualizar clones com `git pull --ff-only` | `yarn pull` |
 | Nomes explícitos (qualquer modo yarn) | `yarn run install -- -- api web` ou `yarn test -- api web` |
 | Switch sem menu | `yarn switch main -- core api` ou `yarn switch production -- --all` |
+| Pull sem menu | `yarn pull -- core api` ou `yarn pull -- --all` |
 
-Equivalentes: `yarn repos:install`, `yarn repos:dev`, `yarn repos:test`, `yarn repos:setup`, `yarn repos:open`.
+Equivalentes: `yarn repos:install`, `yarn repos:dev`, `yarn repos:test`, `yarn repos:setup`, `yarn repos:open`, `yarn repos:pull`.
 
-**Source Control (Cursor/VS Code):** a ativação roda **só** em `yarn open` — `install`, `dev`, `test`, `setup` e `switch` não tocam no painel. São dois efeitos: um marker em `<repo>/.git/.repo-workspace-activate` registra o repositório na janela já aberta, e `git.scanRepositories` em `.vscode/settings.json` da raiz reconstrói a seleção a cada abertura do editor. O tool grava também `git.autoRepositoryDetection: "subFolders"` e `git.repositoryScanMaxDepth: 0`, que juntas fazem o editor registrar exatamente a lista, sem varrer todas as subpastas.
+**Source Control (Cursor/VS Code):** a ativação roda **só** em `yarn open` — `install`, `dev`, `test`, `setup`, `switch` e `pull` não tocam no painel. São dois efeitos: um marker em `<repo>/.git/.repo-workspace-activate` registra o repositório na janela já aberta, e `git.scanRepositories` em `.vscode/settings.json` da raiz reconstrói a seleção a cada abertura do editor. O tool grava também `git.autoRepositoryDetection: "subFolders"` e `git.repositoryScanMaxDepth: 0`, que juntas fazem o editor registrar exatamente a lista, sem varrer todas as subpastas.
 
 O valor `"subFolders"` é escolhido de propósito no lugar de `true`. Os dois fazem a extensão ler `git.scanRepositories`, mas `true` liga junto o caminho `openEditors`, que registra de volta qualquer repositório cujo arquivo você abrir — desfazendo a remoção que você acabou de gravar. Com `"subFolders"`, um repositório fora da lista continua fora, mesmo com arquivos dele abertos no editor.
 
@@ -105,7 +107,7 @@ REPOS_ROOT=/caminho/dos/clones yarn setup
 - **`yarn install`** / fase sequencial do setup: repos só-Deno **não** rodam `yarn` — aviso `→ <repo>: (Deno) pulando yarn install`. Seleção só-Deno conclui com exit 0.
 - **`yarn test`**: mostra somente repositórios com suíte detectada e o comando não interativo que será executado (não lista só-Deno).
 - **`yarn setup`**: seleciona **uma vez**, roda `yarn` só nos repos Yarn e, só após sucesso, inicia o dev em paralelo nos elegíveis.
-- **`yarn switch`**: o menu mostra a branch atual de cada clone ao lado do nome.
+- **`yarn switch`** / **`yarn pull`**: o menu mostra a branch atual de cada clone ao lado do nome.
 
 ### Ctrl+C durante `yarn dev` (ou fase `dev` do `setup`)
 
@@ -146,6 +148,23 @@ Para cada repositório:
 5. Caso contrário → erro nesse item
 
 **Não** faz `fetch`, `pull`, stash nem force checkout.
+
+Códigos de saída:
+
+- `0` se todos tiveram sucesso
+- `1` se houve erro **ou** pulo (working tree sujo conta como falha parcial)
+
+### `yarn pull` — detalhes
+
+Para cada repositório:
+
+1. Valida pasta e `.git`
+2. Working tree sujo → **pula** e segue nos demais
+3. HEAD detached → **erro** nesse item
+4. Caso contrário → `git pull --ff-only` na branch atual
+5. Falha do git (inclui divergência sem fast-forward, sem upstream, etc.) → **erro** nesse item; o lote continua
+
+**Não** faz stash, merge não-ff, rebase nem force.
 
 Códigos de saída:
 
@@ -237,6 +256,7 @@ yarn test:self
 | Desenvolvimento | `yarn dev` ou `yarn setup` |
 | Testar vários repositórios | `yarn test` |
 | Trocar branch em vários clones | `yarn switch main` |
+| Atualizar vários clones (ff-only) | `yarn pull` |
 | Automatizar / CI | `--all`, nomes após `--` ou `REPOS_SKIP_PROMPT=1` |
 | Pasta não aparece no menu | Confira `package.json`, `deno.json`+`tasks.dev`, `.git` e o campo `ignore` |
 | Node incorreto em um repositório | Defina `nodeVersionByRepo` e use NVM com a versão instalada |

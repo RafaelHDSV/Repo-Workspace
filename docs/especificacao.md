@@ -13,6 +13,7 @@
 | test | Roda testes Yarn (só pastas com `package.json`) |
 | setup | install + dev (mesma seleção); Ctrl+C na fase `dev` reabre só o `dev` (sem reinstalar) |
 | switch | Troca branch nos clones com `.git` |
+| pull | `git pull --ff-only` nos clones com `.git` |
 | open | Ativa repos no Source Control do editor |
 
 ## Comportamento pós-Ctrl+C (`dev` / fase `dev` do `setup`)

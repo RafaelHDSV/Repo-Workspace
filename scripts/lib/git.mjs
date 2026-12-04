@@ -156,3 +156,74 @@ export function checkoutRepos({ branch, repos, reposRoot = ROOT }) {
     exitCode: errorCount + skippedCount > 0 ? 1 : 0,
   };
 }
+
+/**
+ * @param {{ repos: string[], reposRoot?: string }} options
+ * @returns {{ okCount: number, errorCount: number, skippedCount: number, exitCode: number }}
+ */
+export function pullRepos({ repos, reposRoot = ROOT }) {
+  let okCount = 0;
+  let errorCount = 0;
+  let skippedCount = 0;
+
+  for (const name of repos) {
+    const repoPath = join(reposRoot, name);
+    const prefix = `[${name}]`;
+
+    if (!existsSync(repoPath)) {
+      console.log(`${prefix} erro: pasta não encontrada (${repoPath})`);
+      errorCount++;
+      continue;
+    }
+
+    if (!isGitRepo(repoPath)) {
+      console.log(`${prefix} erro: não é um repositório git`);
+      errorCount++;
+      continue;
+    }
+
+    const status = runGit(repoPath, ["status", "--porcelain"]);
+    if (status.exitCode !== 0) {
+      console.log(`${prefix} erro: falha ao ler status (${status.text})`);
+      errorCount++;
+      continue;
+    }
+    if (status.text !== "") {
+      console.log(`${prefix} pulado: working tree sujo`);
+      skippedCount++;
+      continue;
+    }
+
+    const branch = currentBranchName(repoPath);
+    if (branch === "(detached)") {
+      console.log(`${prefix} erro: HEAD detached`);
+      errorCount++;
+      continue;
+    }
+
+    const pullResult = runGit(repoPath, ["pull", "--ff-only"]);
+    if (pullResult.exitCode !== 0) {
+      const reason = pullResult.text || `exit ${pullResult.exitCode}`;
+      console.log(`${prefix} erro: falha no pull (${reason})`);
+      errorCount++;
+      continue;
+    }
+
+    if (/already up to date/i.test(pullResult.text)) {
+      console.log(`${prefix} ok: already up to date`);
+    } else {
+      console.log(`${prefix} ok: pull --ff-only`);
+    }
+    okCount++;
+  }
+
+  console.log("");
+  console.log(`Resumo: ${okCount} ok, ${errorCount} erro, ${skippedCount} pulado`);
+
+  return {
+    okCount,
+    errorCount,
+    skippedCount,
+    exitCode: errorCount + skippedCount > 0 ? 1 : 0,
+  };
+}

@@ -24,6 +24,7 @@ describe("smoke CLI", () => {
     assert.match(r.stdout, /yarn setup/);
     assert.match(r.stdout, /yarn open/);
     assert.match(r.stdout, /yarn switch/);
+    assert.match(r.stdout, /yarn pull/);
     assert.match(r.stdout, /yarn test/);
     assert.doesNotMatch(r.stdout, /yarn tsc/);
   });
